@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiệm Bánh Mì Giòn Rụm - Menu & Vị Trí Hôm Nay</title>
+  <style>
+    :root {
+      --bg:#fffbeb; --card:#fff; --primary:#9a3412; --accent:#ea580c;
+      --green:#15803d; --text:#292524; --muted:#78716c; --border:#fed7aa;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:16px}
+    .container{max-width:560px;margin:0 auto}
+    header{text-align:center;padding:12px 0 18px}
+    header h1{font-size:1.6rem;color:var(--primary);letter-spacing:-.5px}
+    header p{color:var(--muted);font-size:.92rem}
+    .location-box,.menu-card,.admin-panel,.login-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:18px;box-shadow:0 4px 12px rgba(154,52,18,.07)}
+    .location-box{border:2px solid var(--accent)}
+    .status-badge{display:inline-flex;align-items:center;gap:6px;background:#dcfce7;color:var(--green);font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+    .status-badge.closed{background:#fee2e2;color:#b91c1c}
+    .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+    .location-title{font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:4px}
+    .location-meta{font-size:.88rem;color:var(--muted);margin-bottom:12px}
+    .btn-group,.gps-actions,.form-row{display:flex;gap:8px}
+    .btn{flex:1;text-align:center;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:.92rem;border:none;cursor:pointer;transition:opacity .15s;display:inline-block}
+    .btn:active{opacity:.85}
+    .btn-map{background:var(--primary);color:#fff}.btn-zalo{background:#e0f2fe;color:#0369a1}
+    .section-title{font-size:1.05rem;font-weight:700;color:var(--primary);margin:18px 0 10px;padding-left:8px;border-left:4px solid var(--accent)}
+    .menu-card{padding:6px 14px;border:1px solid var(--border)}
+    .menu-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--border)}
+    .menu-item:last-child{border-bottom:none}.item-info{padding-right:8px;min-width:0}
+    .item-name{font-weight:600;font-size:.98rem}.item-tag{font-size:.72rem;background:#ffedd5;color:#c2410c;padding:2px 6px;border-radius:6px;margin-left:4px;font-weight:600}
+    .item-desc{font-size:.82rem;color:var(--muted)}.item-price{font-weight:700;color:var(--primary);white-space:nowrap;font-size:.98rem}
+    footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px;padding-bottom:16px}
+    footer a{color:var(--muted);text-decoration:none}
+    .admin-panel{display:none;background:#fff7ed;border:1.5px dashed var(--accent);padding:14px}
+    .admin-panel h3{font-size:.98rem;color:var(--primary);margin-bottom:10px}
+    .admin-input{width:100%;padding:10px;border:1px solid #fdba74;border-radius:8px;font-size:.92rem;margin-bottom:8px;background:#fff;color:var(--text)}
+    .btn-primary{background:var(--accent);color:#fff;font-weight:700;padding:11px;border-radius:10px;border:none;font-size:.94rem;cursor:pointer}
+    .btn-secondary{background:#44403c;color:#fff}.btn-green{background:var(--green);color:#fff}.btn-light{background:#ffedd5;color:var(--primary)}
+    .btn-small{flex:1;padding:9px 7px;border-radius:8px;border:none;font-weight:600;font-size:.82rem;cursor:pointer}
+    .gps-result{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.85rem}
+    .admin-section{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+    .admin-section h4{color:var(--primary);margin-bottom:8px}
+    .menu-admin-row{background:#fff;border:1px solid var(--border);border-radius:9px;padding:10px;margin:8px 0}
+    .menu-admin-row strong{display:block}.menu-admin-row small{color:var(--muted)}
+    .row-actions{display:flex;gap:6px;margin-top:8px}.row-actions button{flex:1}
+    .notice{padding:9px 10px;border-radius:8px;background:#fff;border:1px solid var(--border);font-size:.84rem;margin:8px 0;color:#57534e}
+    .notice.error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+    .notice.success{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+    .hidden{display:none!important}
+    .muted{color:var(--muted);font-size:.82rem}
+    @media(max-width:420px){body{padding:10px}.btn-group,.gps-actions{gap:6px}.btn{font-size:.82rem;padding:10px 6px}.form-row{display:block}}
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1 id="shop-name">🥖 Tiệm Bánh Mì Giòn Rụm</h1>
+    <p id="shop-slogan">Nướng nóng giòn mỗi sáng • Patê nhà làm béo thơm</p>
+  </header>
+
+  <section class="location-box">
+    <div id="status-badge" class="status-badge"><span class="dot"></span><span id="status-text">ĐANG TẢI...</span></div>
+    <div class="location-title" id="current-address">📍 Đang tải vị trí...</div>
+    <div class="location-meta" id="current-time">⏰ Đang tải giờ bán...</div>
+    <div class="btn-group">
+      <a id="map-link" href="#" target="_blank" rel="noopener" class="btn btn-map">🗺️ Chỉ đường Google Maps</a>
+      <a id="zalo-link" href="#" target="_blank" rel="noopener" class="btn btn-zalo">💬 Đặt trước qua Zalo</a>
+    </div>
+    <div class="muted" id="last-updated" style="margin-top:9px"></div>
+  </section>
+
+  <div id="menu-container"></div>
+
+  <section id="admin-panel" class="admin-panel">
+    <h3>🔐 KHU VỰC QUẢN TRỊ CHỦ QUÁN</h3>
+    <div id="login-box" class="login-card">
+      <p class="muted" style="margin-bottom:8px">Đăng nhập bằng tài khoản chủ quán đã tạo trong db.</p>
+      <input id="login-email" class="admin-input" type="email" autocomplete="username" placeholder="Email đăng nhập">
+      <input id="login-password" class="admin-input" type="password" autocomplete="current-password" placeholder="Mật khẩu">
+      <button id="btn-login" class="btn-primary" style="width:100%">Đăng nhập</button>
+    </div>
+
+    <div id="admin-content" class="hidden">
+      <div class="notice success" id="admin-welcome">Đã đăng nhập quản trị.</div>
+      <div class="gps-result" id="gps-result" style="display:block">
+        <h4>📡 Cập nhật vị trí GPS</h4>
+        <input id="note-input" class="admin-input" type="text" placeholder="Ghi chú vị trí (VD: Cổng trường học...)">
+        <div class="gps-actions">
+          <button id="btn-get-gps" class="btn-small btn-primary">📍 Lấy GPS và lưu</button>
+          <button id="btn-share-live" class="btn-small btn-green">📤 Chia sẻ website</button>
+        </div>
+        <div id="gps-coords-text" class="notice" style="margin-top:8px">Vị trí hiện tại sẽ được lưu trực tuyến.</div>
+      </div>
+
+      <div class="admin-section">
+        <h4>🏪 Thông tin và trạng thái quán</h4>
+        <input id="edit-shop-name" class="admin-input" placeholder="Tên quán">
+        <input id="edit-slogan" class="admin-input" placeholder="Slogan">
+        <input id="edit-address" class="admin-input" placeholder="Địa chỉ / điểm bán mặc định">
+        <input id="edit-hours" class="admin-input" placeholder="Giờ bán và ghi chú">
+        <input id="edit-zalo" class="admin-input" placeholder="Link Zalo (https://zalo.me/...)">
+        <select id="edit-status" class="admin-input">
+          <option value="true">Đang mở bán</option>
+          <option value="false">Tạm nghỉ / Đã đóng cửa</option>
+        </select>
+        <button id="btn-save-shop" class="btn-primary" style="width:100%">💾 Lưu thông tin quán</button>
+      </div>
+
+      <div class="admin-section">
+        <h4>🥖 Quản lý menu và giá bán</h4>
+        <input id="menu-edit-id" type="hidden">
+        <input id="menu-category" class="admin-input" placeholder="Nhóm món (VD: Bánh mì truyền thống)">
+        <input id="menu-name" class="admin-input" placeholder="Tên món">
+        <input id="menu-price" class="admin-input" placeholder="Giá bán (VD: 22.000đ)">
+        <input id="menu-desc" class="admin-input" placeholder="Mô tả món ăn">
+        <input id="menu-tag" class="admin-input" placeholder="Nhãn (Bán chạy, Mới, Hot...) - có thể bỏ trống">
+        <div class="gps-actions">
+          <button id="btn-save-menu" class="btn-small btn-primary">💾 Lưu món</button>
+          <button id="btn-reset-menu" class="btn-small btn-secondary">Làm mới biểu mẫu</button>
+        </div>
+        <div id="admin-menu-list"></div>
+      </div>
+      <button id="btn-logout" class="btn-primary btn-secondary" style="width:100%;margin-top:14px">Đăng xuất</button>
+    </div>
+  </section>
+
+  <footer>Quét mã QR trên tủ bánh mì để xem vị trí mới nhất mỗi ngày • <a href="?admin=1">Chủ quán</a></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@db/db-js@2"></script>
+<script>
+/* =========================================================
+   CẤU HÌNH db - THAY 2 GIÁ TRỊ BÊN DƯỚI BẰNG THÔNG TIN PROJECT
+   db Dashboard > Project Settings > API
+   ========================================================= */
+const db_URL = "https://vbbivaxcienvoqrvajyh.db.co";
+const db_ANON_KEY = "sb_publishable_n9v0RK-a3FMKChrzKX0-iQ__6UrSMhfY";
+
+const DEFAULT_DATA = {
+  shop: {
+    shop_name: "🥖 Tiệm Bánh Mì Giòn Rụm",
+    slogan: "Nướng nóng giòn mỗi sáng • Patê nhà làm béo thơm",
+    is_open: true,
+    status_text: "ĐANG BÁN TẠI ĐIỂM NÀY",
+    address: "📍 Đầu đường Nguyễn Tất Thành (Gần ngã tư đèn đỏ)",
+    hours: "⏰ 06:00 – 10:00 sáng & 15:30 – 19:00 chiều",
+    map_url: "https://maps.google.com/?q=13.7765,109.2237",
+    zalo_url: "https://zalo.me/0901234567",
+    latitude: null, longitude: null, gps_note: null, gps_updated_at: null
+  },
+  menu: [
+    {category:"Bánh mì truyền thống",name:"Bánh mì thập cẩm đặc biệt",price:"22.000đ",description:"Chả lụa, thịt nguội, xíu mại, patê, chà bông",tag:"Bán chạy",sort_order:1},
+    {category:"Bánh mì truyền thống",name:"Bánh mì thịt nướng",price:"20.000đ",description:"Thịt ướp sả mật ong nướng than thơm lừng",tag:"Bán chạy",sort_order:2},
+    {category:"Bánh mì truyền thống",name:"Bánh mì ốp la 2 trứng",price:"18.000đ",description:"Trứng chiên nóng tại chỗ, kèm patê & nước tương",tag:"",sort_order:3},
+    {category:"Bánh mì truyền thống",name:"Bánh mì chả cá nóng",price:"18.000đ",description:"Chả cá thu dai ngon, rau răm, tương ớt rim",tag:"Mới",sort_order:4},
+    {category:"Bánh mì truyền thống",name:"Bánh mì patê chà bông",price:"15.000đ",description:"Gọn nhẹ ăn sáng nhanh",tag:"",sort_order:5},
+    {category:"Bánh mì que & Ăn kèm",name:"Bánh mì que Hải Phòng (Combo 3 cây)",price:"20.000đ",description:"Nhân patê gan béo ngậy, chấm chí chương",tag:"Hot",sort_order:6},
+    {category:"Bánh mì que & Ăn kèm",name:"Thêm trứng ốp la / chả",price:"5.000đ",description:"Topping gọi thêm tùy thích",tag:"",sort_order:7},
+    {category:"Nước uống mang đi",name:"Sữa đậu nành nhà nấu",price:"10.000đ",description:"Nóng hoặc đá, ít ngọt",tag:"",sort_order:8},
+    {category:"Nước uống mang đi",name:"Cà phê sữa đá",price:"15.000đ",description:"Pha phin đậm đà",tag:"",sort_order:9},
+    {category:"Nước uống mang đi",name:"Trà tắc mật ong",price:"12.000đ",description:"Giải khát mát lạnh",tag:"",sort_order:10}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const isConfigured = !db_URL.includes("YOUR-PROJECT") && !db_ANON_KEY.includes("YOUR_db");
+const db = isConfigured ? window.db.createClient(db_URL, db_ANON_KEY) : null;
+let shopData = {...DEFAULT_DATA.shop};
+let menuData = [...DEFAULT_DATA.menu];
+let capturedData = null;
+let isAdmin = false;
+
+function showNotice(message, type="") {
+  let el = $("admin-welcome");
+  if (el) { el.className = "notice " + type; el.textContent = message; }
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function formatTime(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleString("vi-VN", {dateStyle:"short",timeStyle:"short"});
+}
+function renderShop() {
+  $("shop-name").textContent = shopData.shop_name || DEFAULT_DATA.shop.shop_name;
+  $("shop-slogan").textContent = shopData.slogan || "";
+  const badge = $("status-badge");
+  badge.classList.toggle("closed", !shopData.is_open);
+  $("status-text").textContent = shopData.is_open ? (shopData.status_text || "ĐANG MỞ BÁN") : "TẠM NGHỈ / ĐÃ ĐÓNG CỬA";
+  const hasGps = Number.isFinite(Number(shopData.latitude)) && shopData.latitude !== null && shopData.longitude !== null;
+  $("current-address").textContent = "📍 " + (hasGps ? (shopData.gps_note || `Vị trí GPS (${Number(shopData.latitude).toFixed(5)}, ${Number(shopData.longitude).toFixed(5)})`) : (shopData.address || "Chưa cập nhật địa chỉ"));
+  $("current-time").textContent = hasGps ? ("⏰ " + (shopData.hours || "") + (shopData.gps_updated_at ? " • GPS cập nhật " + formatTime(shopData.gps_updated_at) : "")) : (shopData.hours || "");
+  $("map-link").href = hasGps ? `https://www.google.com/maps?q=${encodeURIComponent(shopData.latitude)},${encodeURIComponent(shopData.longitude)}` : (shopData.map_url || "#");
+  $("zalo-link").href = shopData.zalo_url || "#";
+  $("last-updated").textContent = shopData.gps_updated_at ? "Vị trí được lưu trực tuyến lúc " + formatTime(shopData.gps_updated_at) : "Vị trí mặc định của quán";
+}
+function renderMenu() {
+  const container = $("menu-container");
+  container.replaceChildren();
+  const groups = new Map();
+  [...menuData].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(item => {
+    const key = item.category || "Thực đơn";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+  for (const [groupName, items] of groups) {
+    const title = document.createElement("h2");
+    title.className = "section-title";
+    title.textContent = groupName;
+    container.appendChild(title);
+    const card = document.createElement("div");
+    card.className = "menu-card";
+    items.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "menu-item";
+      const info = document.createElement("div"); info.className = "item-info";
+      const name = document.createElement("div"); name.className = "item-name";
+      name.textContent = item.name || "";
+      if (item.tag) { const tag=document.createElement("span");tag.className="item-tag";tag.textContent=item.tag;name.appendChild(tag); }
+      info.appendChild(name);
+      if (item.description) { const desc=document.createElement("div");desc.className="item-desc";desc.textContent=item.description;info.appendChild(desc); }
+      const price=document.createElement("div");price.className="item-price";price.textContent=item.price || "";
+      row.append(info,price);card.appendChild(row);
+    });
+    container.appendChild(card);
+  }
+}
+function renderAdminMenu() {
+  const list = $("admin-menu-list"); list.replaceChildren();
+  [...menuData].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(item => {
+    const row=document.createElement("div");row.className="menu-admin-row";
+    const title=document.createElement("strong");title.textContent=item.name+" – "+item.price;
+    const detail=document.createElement("small");detail.textContent=(item.category||"")+(item.description?" • "+item.description:"");
+    row.append(title,detail);
+    const actions=document.createElement("div");actions.className="row-actions";
+    const edit=document.createElement("button");edit.className="btn-small btn-light";edit.textContent="Sửa";
+    edit.onclick=()=>fillMenuForm(item);
+    const del=document.createElement("button");del.className="btn-small btn-secondary";del.textContent="Xóa";
+    del.onclick=()=>deleteMenuItem(item);
+    actions.append(edit,del);row.appendChild(actions);list.appendChild(row);
+  });
+}
+async function loadOnlineData() {
+  if (!db) { shopData={...DEFAULT_DATA.shop};menuData=[...DEFAULT_DATA.menu];renderShop();renderMenu();return; }
+  const [{data:shop,error:shopError},{data:items,error:menuError}] = await Promise.all([
+    db.from("shop_settings").select("*").eq("id",1).maybeSingle(),
+    db.from("menu_items").select("*").eq("is_active",true).order("sort_order")
+  ]);
+  if (shopError) console.error(shopError);
+  if (menuError) console.error(menuError);
+  if (shop) shopData={...DEFAULT_DATA.shop,...shop};
+  if (items && items.length) menuData=items;
+  else if (items && !items.length) menuData=[];
+  renderShop();renderMenu();
+  if (isAdmin) renderAdminMenu();
+}
+function fillShopForm() {
+  $("edit-shop-name").value=shopData.shop_name||"";
+  $("edit-slogan").value=shopData.slogan||"";
+  $("edit-address").value=shopData.address||"";
+  $("edit-hours").value=shopData.hours||"";
+  $("edit-zalo").value=shopData.zalo_url||"";
+  $("edit-status").value=String(!!shopData.is_open);
+}
+async function checkAdmin(session) {
+  if (!session || !db) return false;
+  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+  if (error) { console.error(error); return false; }
+  return !!data;
+}
+async function updateAdminView() {
+  $("login-box").classList.toggle("hidden",isAdmin);
+  $("admin-content").classList.toggle("hidden",!isAdmin);
+  if (isAdmin) { fillShopForm();renderAdminMenu(); }
+}
+async function login() {
+  if (!db) return alert("Bạn chưa cấu hình db URL và Anon Key trong file index.html.");
+  const email=$("login-email").value.trim(),password=$("login-password").value;
+  if (!email||!password) return alert("Vui lòng nhập email và mật khẩu.");
+  $("btn-login").disabled=true;$("btn-login").textContent="Đang đăng nhập...";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  $("btn-login").disabled=false;$("btn-login").textContent="Đăng nhập";
+  if (error) return alert("Đăng nhập không thành công: "+error.message);
+  const allowed=await checkAdmin(data.session);
+  if (!allowed) { await db.auth.signOut();return alert("Tài khoản này chưa được cấp quyền chủ quán."); }
+  isAdmin=true;await updateAdminView();showNotice("Đăng nhập quản trị thành công.","success");
+}
+async function logout() {
+  if (db) await db.auth.signOut();
+  isAdmin=false;await updateAdminView();
+}
+async function saveGps(lat,lng,note) {
+  const now=new Date().toISOString();
+  const patch={latitude:Number(lat),longitude:Number(lng),gps_note:note,gps_updated_at:now};
+  const {error}=await db.from("shop_settings").update(patch).eq("id",1);
+  if(error) throw error;
+  shopData={...shopData,...patch};renderShop();
+  $("gps-coords-text").textContent=`✅ Đã lưu GPS: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)} • ${formatTime(now)}`;
+  showNotice("Đã lưu vị trí GPS lên hệ thống. Khách hàng sẽ thấy vị trí mới.","success");
+}
+function getGps() {
+  if(!navigator.geolocation) return alert("Trình duyệt không hỗ trợ GPS.");
+  if(!db) return alert("Chưa cấu hình db.");
+  const btn=$("btn-get-gps");btn.disabled=true;btn.textContent="Đang định vị...";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude,lng=pos.coords.longitude;
+    const note=$("note-input").value.trim()||"Vị trí xe bánh mì hiện tại";
+    try { await saveGps(lat,lng,note);capturedData={lat,lng,note}; }
+    catch(e){alert("Không lưu được GPS: "+e.message);}
+    btn.disabled=false;btn.textContent="📍 Lấy GPS và lưu";
+  },err=>{
+    btn.disabled=false;btn.textContent="📍 Lấy GPS và lưu";
+    alert("Không lấy được GPS. Hãy bật định vị và cấp quyền cho website. "+err.message);
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+async function saveShop() {
+  const patch={
+    shop_name:$("edit-shop-name").value.trim(),
+    slogan:$("edit-slogan").value.trim(),
+    address:$("edit-address").value.trim(),
+    hours:$("edit-hours").value.trim(),
+    zalo_url:$("edit-zalo").value.trim(),
+    is_open:$("edit-status").value==="true"
+  };
+  const {error}=await db.from("shop_settings").update(patch).eq("id",1);
+  if(error) return alert("Không lưu được thông tin quán: "+error.message);
+  shopData={...shopData,...patch};renderShop();showNotice("Đã lưu thông tin quán.","success");
+}
+function resetMenuForm() {
+  $("menu-edit-id").value="";$("menu-category").value="";$("menu-name").value="";
+  $("menu-price").value="";$("menu-desc").value="";$("menu-tag").value="";
+  $("btn-save-menu").textContent="💾 Lưu món";
+}
+function fillMenuForm(item) {
+  $("menu-edit-id").value=item.id||"";
+  $("menu-category").value=item.category||"";
+  $("menu-name").value=item.name||"";
+  $("menu-price").value=item.price||"";
+  $("menu-desc").value=item.description||"";
+  $("menu-tag").value=item.tag||"";
+  $("btn-save-menu").textContent="Cập nhật món";
+  $("menu-category").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function saveMenuItem() {
+  const category=$("menu-category").value.trim(),name=$("menu-name").value.trim(),price=$("menu-price").value.trim();
+  if(!category||!name||!price) return alert("Vui lòng nhập nhóm món, tên món và giá bán.");
+  const id=$("menu-edit-id").value;
+  const payload={category,name,price,description:$("menu-desc").value.trim(),tag:$("menu-tag").value.trim(),is_active:true,sort_order:id?(menuData.find(x=>String(x.id)===id)?.sort_order||0):(Math.max(0,...menuData.map(x=>Number(x.sort_order)||0))+1)};
+  let result;
+  if(id) result=await db.from("menu_items").update(payload).eq("id",id);
+  else result=await db.from("menu_items").insert(payload);
+  if(result.error) return alert("Không lưu được món: "+result.error.message);
+  resetMenuForm();await loadOnlineData();showNotice("Đã lưu menu và giá bán.","success");
+}
+async function deleteMenuItem(item) {
+  if(!confirm(`Bạn có chắc muốn xóa món "${item.name}"?`)) return;
+  const {error}=await db.from("menu_items").delete().eq("id",item.id);
+  if(error) return alert("Không xóa được món: "+error.message);
+  await loadOnlineData();showNotice("Đã xóa món khỏi menu.","success");
+}
+async function shareWebsite() {
+  const url=window.location.origin+window.location.pathname;
+  const text=`${shopData.shop_name} – xem menu và vị trí bán mới nhất: ${url}`;
+  if(navigator.share){try{await navigator.share({title:shopData.shop_name,text,url});}catch(e){}}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert("Đã sao chép link website.");}
+  else prompt("Sao chép link website:",url);
+}
+
+$("btn-login").addEventListener("click",login);
+$("login-password").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+$("btn-logout").addEventListener("click",logout);
+$("btn-get-gps").addEventListener("click",getGps);
+$("btn-share-live").addEventListener("click",shareWebsite);
+$("btn-save-shop").addEventListener("click",saveShop);
+$("btn-save-menu").addEventListener("click",saveMenuItem);
+$("btn-reset-menu").addEventListener("click",resetMenuForm);
+
+async function init() {
+  const adminMode=new URLSearchParams(location.search).get("admin")==="1";
+  $("admin-panel").style.display=adminMode?"block":"none";
+  if(!isConfigured) {
+    $("last-updated").textContent="Chưa kết nối cơ sở dữ liệu online. Đang hiển thị dữ liệu mẫu.";
+    await loadOnlineData();
+    if(adminMode) $("login-box").insertAdjacentHTML("beforeend",'<div class="notice error">Cần cấu hình db_URL và db_ANON_KEY trước khi đăng nhập.</div>');
+    return;
+  }
+  await loadOnlineData();
+  const {data:{session}}=await db.auth.getSession();
+  if(session && await checkAdmin(session)) isAdmin=true;
+  else if(session) await db.auth.signOut();
+  await updateAdminView();
+  // Tự đồng bộ dữ liệu cho khách; realtime giúp cập nhật nhanh, polling là dự phòng.
+  db.channel("public-shop-live")
+    .on("postgres_changes",{event:"*",schema:"public",table:"shop_settings"},loadOnlineData)
+    .on("postgres_changes",{event:"*",schema:"public",table:"menu_items"},loadOnlineData)
+    .subscribe();
+  setInterval(loadOnlineData,15000);
+}
+init().catch(err=>{console.error(err);$("last-updated").textContent="Không tải được dữ liệu: "+err.message;});
+</script>
+
+
+</body>
+</html>
